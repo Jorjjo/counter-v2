@@ -10,7 +10,6 @@ type SetterProps = {
     onStartChange: (startValue: number) => void;
     onMaxChange: (maxValue: number) => void;
     onChange: () => void;
-    onError: () => void;
 };
 export function CounterSetter({
     onSetMinMax,
@@ -19,7 +18,6 @@ export function CounterSetter({
     onStartChange,
     onMaxChange,
     onChange,
-    onError,
 }: SetterProps) {
     const [startValue, setStartValue] = useState(baseStartValue);
     const [maxValue, setMaxValue] = useState(baseMaxValue);
@@ -46,7 +44,6 @@ export function CounterSetter({
 
         if (value >= maxValue || value < 0) {
             setStartValueError('error');
-            onError();
             return;
         }
         resetError();
@@ -57,7 +54,6 @@ export function CounterSetter({
         onChange();
         if (value <= startValue || value <= 0) {
             setMaxValueError('error');
-            onError();
 
             return;
         }

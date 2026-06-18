@@ -24,6 +24,7 @@ function getStartValueFromLocal() {
 
 function getMaxValueFromLocal() {
     const maxValue = localStorage.getItem('maxValue');
+
     if (!maxValue) return;
 
     const maxValueParsed = JSON.parse(maxValue);
@@ -40,15 +41,12 @@ function setMaxValueToLocal(newValue: number) {
     localStorage.setItem('maxValue', JSON.stringify(newValue));
 }
 
-export type Message = {
-    type: 'error' | 'info';
-    text: string;
-};
+type Tab = 'setter' | 'counter';
 
 function App() {
     const [count, setCount] = useState(baseStartValue);
     const [btnsDisabled, setBtnDiasabled] = useState(false);
-    const [message, setMessage] = useState<Message | null>(null);
+    const [activeDisplay, setActiveDisplay] = useState<Tab>('counter');
 
     // запускается толькко 1 раз при монтировании компонента(component didMount), выполняет ресет до стартового значения в правом баре
     useEffect(() => {
@@ -60,12 +58,12 @@ function App() {
         const valueFromLocal = getStartValueFromLocal();
 
         if (valueFromLocal) return valueFromLocal;
+
         return baseStartValue;
     }
 
     function getMaxValue() {
         const valueFromLocal = getMaxValueFromLocal();
-
         if (valueFromLocal) return valueFromLocal;
         return baseMaxValue;
     }
@@ -73,32 +71,20 @@ function App() {
     // handler для обнуления
     function resetCountToStart() {
         const startValue = getStartValueFromLocal();
-        setMessage(null);
         setBtnDiasabled(false);
 
         if (typeof startValue === 'undefined') {
             console.error('ERROR! No startValue in local storage');
             return;
         }
-
+        makeCounterActive();
         setCount(startValue);
     }
 
-    function handleMessageOnChange() {
-        const newInfoMessage: Message = {
-            type: 'info',
-            text: 'enter values and press set',
-        };
-        setBtnDiasabled(true);
-        setMessage(newInfoMessage);
-    }
+  
 
-    function handleError() {
-        const newErrorMessage: Message = {
-            type: 'error',
-            text: 'Invalid value',
-        };
-        setMessage(newErrorMessage);
+    function handleMessageOnChange() {
+        setBtnDiasabled(true);
     }
 
     // handler для увеличения
@@ -117,29 +103,40 @@ function App() {
         setCount(count + 1);
     }
 
-    return (
-        <div className='app'>
-            {/* left setter */}
+    function makeCounterActive() {
+        setActiveDisplay('counter');
+    }
+    function makeSetterrActive() {
+        setActiveDisplay('setter');
+    }
 
-            <CounterSetter
-                onSetMinMax={resetCountToStart}
-                baseMaxValue={getMaxValue()}
-                baseStartValue={getStartValue()}
-                onStartChange={setStartValueToLocal}
-                onMaxChange={setMaxValueToLocal}
-                onChange={handleMessageOnChange}
-                onError={handleError}
-            />
+    return (
+        <div>
+            {/* left setter */}
+            {activeDisplay === 'setter' ? (
+                <CounterSetter
+                    // TODO не resetCountToStart, а функция (придумай имя), которая  делает сама resetCountToStart + выбирает нужную вкладку
+                    onSetMinMax={resetCountToStart}
+                    baseMaxValue={getMaxValue()}
+                    baseStartValue={getStartValue()}
+                    onStartChange={setStartValueToLocal}
+                    onMaxChange={setMaxValueToLocal}
+                    onChange={handleMessageOnChange}
+                />
+            ) : null}
+
             {/* right +- */}
-            <Counter
-                currentCount={count}
-                incrementCount={incrementCount}
-                resetCount={resetCountToStart}
-                maxCount={getMaxValue()}
-                minCount={getStartValue()}
-                arebtnsDisabled={btnsDisabled}
-                message={message}
-            />
+            {activeDisplay === 'counter' ? (
+                <Counter
+                    currentCount={count}
+                    incrementCount={incrementCount}
+                    resetCount={resetCountToStart}
+                    maxCount={getMaxValue()}
+                    minCount={getStartValue()}
+                    arebtnsDisabled={btnsDisabled}
+                    onSetButtonClick={makeSetterrActive}
+                />
+            ) : null}
         </div>
     );
 }
